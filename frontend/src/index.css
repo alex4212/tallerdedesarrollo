@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --primary-color: #4F46E5;
   --primary-hover: #4338CA;
   --bg-color: #0F172A;
@@ -438,6 +439,30 @@ th {
 }
 .table-select-casa option:disabled {
   color: #64748b;
+}
+
+/* Soporte global para todos los dropdowns y selects en modo oscuro */
+select {
+  color-scheme: dark;
+}
+
+select option {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+select option:checked {
+  background-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+select option:hover {
+  background-color: #334155 !important;
+  color: #ffffff !important;
+}
+
+select option:disabled {
+  color: #64748b !important;
 }
 
 .casa-asignada-tag {

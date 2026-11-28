@@ -1,36 +1,59 @@
+import Joi from 'joi';
+
 const CATEGORIAS_VALIDAS = ['COMESTIBLES', 'ASEO_Y_LIMPIEZA'];
 
-const validateExpense = (req, res, next) => {
-  const { casaId, monto, descripcion, categoria } = req.body;
+export const crearGastoSchema = Joi.object({
+  casaId: Joi.number().positive().optional(),
+  monto: Joi.number().positive().required().messages({
+    'number.base': 'monto es requerido y debe ser un número mayor a 0',
+    'number.positive': 'monto es requerido y debe ser un número mayor a 0',
+    'any.required': 'monto es requerido y debe ser un número mayor a 0'
+  }),
+  descripcion: Joi.string().trim().required().messages({
+    'string.empty': 'descripcion es requerida y no puede estar vacía',
+    'any.required': 'descripcion es requerida y no puede estar vacía'
+  }),
+  urlBoleta: Joi.string().allow('', null).optional(),
+  categoria: Joi.string().valid(...CATEGORIAS_VALIDAS).default('COMESTIBLES').messages({
+    'any.only': `Categoría inválida. Use: ${CATEGORIAS_VALIDAS.join(' o ')}`
+  }),
+  establecimiento: Joi.string().allow('', null).optional()
+});
 
-  const casaIdNum = Number(casaId);
-  if (!casaId || isNaN(casaIdNum) || casaIdNum <= 0) {
-    return res.status(400).json({ message: 'casaId es requerido y debe ser un número válido' });
-  }
-  const montoNum = Number(monto);
-  if (!monto || isNaN(montoNum) || montoNum <= 0) {
-    return res.status(400).json({ message: 'monto es requerido y debe ser un número mayor a 0' });
-  }
-  if (!descripcion || typeof descripcion !== 'string' || descripcion.trim() === '') {
-    return res.status(400).json({ message: 'descripcion es requerida y no puede estar vacía' });
-  }
-  if (categoria && !CATEGORIAS_VALIDAS.includes(categoria)) {
-    return res.status(400).json({ message: `Categoría inválida. Use: ${CATEGORIAS_VALIDAS.join(' o ')}` });
-  }
+export const actualizarGastoSchema = Joi.object({
+  casaId: Joi.number().positive().optional(),
+  monto: Joi.number().positive().optional(),
+  descripcion: Joi.string().trim().optional(),
+  urlBoleta: Joi.string().allow('', null).optional(),
+  categoria: Joi.string().valid(...CATEGORIAS_VALIDAS).optional().messages({
+    'any.only': `Categoría inválida. Use: ${CATEGORIAS_VALIDAS.join(' o ')}`
+  }),
+  establecimiento: Joi.string().allow('', null).optional()
+});
 
-  // Normalizar a número para que el controlador no falle
-  req.body.casaId = casaIdNum;
-  req.body.monto = montoNum;
+export const actualizarEstadoGastoSchema = Joi.object({
+  estado: Joi.string().valid('APROBADO', 'RECHAZADO').required().messages({
+    'any.only': 'Estado inválido. Use APROBADO o RECHAZADO',
+    'any.required': 'Estado inválido. Use APROBADO o RECHAZADO'
+  })
+});
 
+// Middleware de compatibilidad
+export const validateExpense = (req, res, next) => {
+  const schema = (req.method === 'PUT' || req.method === 'PATCH') ? actualizarGastoSchema : crearGastoSchema;
+  const { error, value } = schema.validate(req.body, { stripUnknown: true });
+  if (error) {
+    return res.status(400).json({ message: error.details[0].message });
+  }
+  req.body = value;
   next();
 };
 
-const validateExpenseStatus = (req, res, next) => {
-  const { estado } = req.body;
-  if (!estado || (estado !== 'APROBADO' && estado !== 'RECHAZADO')) {
-    return res.status(400).json({ message: 'Estado inválido. Use APROBADO o RECHAZADO' });
+export const validateExpenseStatus = (req, res, next) => {
+  const { error, value } = actualizarEstadoGastoSchema.validate(req.body, { stripUnknown: true });
+  if (error) {
+    return res.status(400).json({ message: error.details[0].message });
   }
+  req.body = value;
   next();
 };
-
-export { validateExpense, validateExpenseStatus };

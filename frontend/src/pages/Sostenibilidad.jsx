@@ -406,8 +406,9 @@ export default function Sostenibilidad() {
   const selectStyle = {
     width: '100%',
     padding: '12px',
-    background: 'rgba(255,255,255,0.05)',
-    color: 'white',
+    background: '#1E293B',
+    color: '#F8FAFC',
+    colorScheme: 'dark',
     border: '1px solid var(--glass-border)',
     borderRadius: '12px',
     outline: 'none',
@@ -422,7 +423,11 @@ export default function Sostenibilidad() {
         <div className="flex-between" style={{ flexWrap: 'wrap', gap: '15px' }}>
           <div>
             <h1>Sostenibilidad y Gastos</h1>
-            <p className="text-muted">Gestión de rendiciones presupuestarias por categoría y casa.</p>
+            <p className="text-muted">
+              {isAdmin
+                ? 'Gestión de rendiciones presupuestarias por categoría y casa.'
+                : 'Terminal de Consulta • Rendiciones de Casas (Modo Solo Lectura - Perfil Educadora)'}
+            </p>
           </div>
           <div className="flex-align-center gap-2">
             <button className="btn-secondary" onClick={cargarGastos} disabled={loading}>
@@ -436,13 +441,15 @@ export default function Sostenibilidad() {
             >
               <FileText size={18} /> Exportar Excel
             </button>
-            <button
-              className="btn-primary"
-              onClick={abrirModalCrear}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', width: 'auto' }}
-            >
-              <Plus size={18} /> Nueva Rendición
-            </button>
+            {isAdmin && (
+              <button
+                className="btn-primary"
+                onClick={abrirModalCrear}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', width: 'auto' }}
+              >
+                <Plus size={18} /> Nueva Rendición
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -632,24 +639,28 @@ export default function Sostenibilidad() {
                       <div className="flex-align-center gap-2" style={{ flexShrink: 0, flexWrap: 'wrap' }}>
                         <span className={`badge ${g.estado.toLowerCase()}`}>{g.estado}</span>
 
-                        {g.estado === 'PENDIENTE' && (
-                          <div className="flex-align-center gap-1">
-                            <button onClick={() => actualizarEstado(g.id, 'APROBADO')} className="btn-icon" style={{ color: 'var(--success)' }} title="Aprobar">
-                              <Check size={22} />
-                            </button>
-                            <button onClick={() => actualizarEstado(g.id, 'RECHAZADO')} className="btn-icon" style={{ color: 'var(--danger)' }} title="Rechazar">
-                              <X size={22} />
-                            </button>
-                          </div>
-                        )}
+                        {isAdmin ? (
+                          <>
+                            {g.estado === 'PENDIENTE' && (
+                              <div className="flex-align-center gap-1">
+                                <button onClick={() => actualizarEstado(g.id, 'APROBADO')} className="btn-icon" style={{ color: 'var(--success)' }} title="Aprobar">
+                                  <Check size={22} />
+                                </button>
+                                <button onClick={() => actualizarEstado(g.id, 'RECHAZADO')} className="btn-icon" style={{ color: 'var(--danger)' }} title="Rechazar">
+                                  <X size={22} />
+                                </button>
+                              </div>
+                            )}
 
-                        <button onClick={() => abrirModalEditar(g)} className="btn-secondary" style={{ padding: '6px 10px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <Edit3 size={14} /> Editar
-                        </button>
-                        {isAdmin && (
-                          <button onClick={() => setGastoAEliminar(g)} className="btn-secondary" style={{ padding: '6px 10px', fontSize: '0.8rem', color: 'var(--danger)', borderColor: 'rgba(239,68,68,0.4)' }}>
-                            <Trash2 size={14} />
-                          </button>
+                            <button onClick={() => abrirModalEditar(g)} className="btn-secondary" style={{ padding: '6px 10px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                              <Edit3 size={14} /> Editar
+                            </button>
+                            <button onClick={() => setGastoAEliminar(g)} className="btn-secondary" style={{ padding: '6px 10px', fontSize: '0.8rem', color: 'var(--danger)', borderColor: 'rgba(239,68,68,0.4)' }}>
+                              <Trash2 size={14} />
+                            </button>
+                          </>
+                        ) : (
+                          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Solo Lectura</span>
                         )}
                       </div>
                     </div>

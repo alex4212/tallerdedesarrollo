@@ -17,15 +17,19 @@ const subirComprobante = (req, res) => {
 
 const registrarGasto = async (req, res) => {
   const { casaId, monto, descripcion, urlBoleta, categoria, establecimiento } = req.body;
+  const usuarioId = req.user?.id || null;
+  const isUserAdmin = req.user?.role === 'ADMIN' || req.user?.role === 'Jefa de Aldea';
+  const targetCasaId = isUserAdmin ? (casaId || req.user?.houseId || 1) : (req.user?.houseId || casaId || 1);
 
   try {
     const query = `
-      INSERT INTO gastos (casa_id, monto, descripcion, url_boleta, estado, categoria, establecimiento, fecha)
-      VALUES ($1, $2, $3, $4, 'PENDIENTE', $5, $6, CURRENT_TIMESTAMP)
-      RETURNING *, casa_id AS "casaId", url_boleta AS "urlBoleta"
+      INSERT INTO gastos (casa_id, usuario_id, monto, descripcion, url_boleta, estado, categoria, establecimiento, fecha)
+      VALUES ($1, $2, $3, $4, $5, 'PENDIENTE', $6, $7, CURRENT_TIMESTAMP)
+      RETURNING *, casa_id AS "casaId", usuario_id AS "usuarioId", url_boleta AS "urlBoleta"
     `;
     const values = [
-      casaId,
+      targetCasaId,
+      usuarioId,
       monto,
       descripcion,
       urlBoleta || null,
@@ -46,9 +50,19 @@ const registrarGasto = async (req, res) => {
 
 const obtenerGastos = async (req, res) => {
   try {
-    const result = await pool.query(
-      'SELECT *, casa_id AS "casaId", url_boleta AS "urlBoleta" FROM gastos ORDER BY fecha DESC'
-    );
+    const result = await pool.query(`
+      SELECT 
+        g.*, 
+        g.casa_id AS "casaId", 
+        g.usuario_id AS "usuarioId", 
+        g.url_boleta AS "urlBoleta",
+        c.nombre AS "casaNombre",
+        COALESCE(u.nombre, 'Educadora de Turno') AS "reportadoPor"
+      FROM gastos g
+      LEFT JOIN casas c ON g.casa_id = c.id
+      LEFT JOIN usuarios u ON g.usuario_id = u.id
+      ORDER BY g.fecha DESC
+    `);
     res.json(result.rows);
   } catch (error) {
     console.error(error);

@@ -23,6 +23,16 @@ export default function Mantenimiento() {
   const [casas, setCasas] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const user = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('user')) || {};
+    } catch {
+      return {};
+    }
+  })();
+  const isAdmin = user.role === 'ADMIN' || user.role === 'Jefa de Aldea';
+  const educadoraCasaId = user.houseId || user.casaId || null;
+
   // Form State
   const [showModal, setShowModal] = useState(false);
   const [editandoTarea, setEditandoTarea] = useState(null);
@@ -205,15 +215,21 @@ export default function Mantenimiento() {
         <div className="flex-between" style={{ flexWrap: 'wrap', gap: '15px' }}>
           <div>
             <h1>Gestión de Mantenimiento</h1>
-            <p className="text-muted">Supervisión técnica, preventivos y reparaciones de las casas de la Aldea.</p>
+            <p className="text-muted">
+              {isAdmin
+                ? 'Supervisión técnica, preventivos y reparaciones de las casas de la Aldea.'
+                : 'Terminal de Consulta • Mantenimiento de Casas (Modo Solo Lectura - Perfil Educadora)'}
+            </p>
           </div>
           <div className="flex-align-center gap-2">
             <button className="btn-secondary" onClick={cargarTareas} disabled={loading}>
               <RefreshCw size={16} className={loading ? 'spin' : ''} /> Actualizar
             </button>
-            <button className="btn-primary" onClick={abrirModalCrear} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', width: 'auto' }}>
-              <Plus size={18} /> Nueva Tarea
-            </button>
+            {isAdmin && (
+              <button className="btn-primary" onClick={abrirModalCrear} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', width: 'auto' }}>
+                <Plus size={18} /> Nueva Tarea
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -391,34 +407,40 @@ export default function Mantenimiento() {
                       {t.estado}
                     </span>
 
-                    {t.estado === 'PENDIENTE' && (
-                      <button
-                        onClick={() => marcarCompletada(t.id)}
-                        className="btn-icon"
-                        style={{ color: 'var(--success)' }}
-                        title="Marcar como Completada"
-                      >
-                        <CheckCircle2 size={22} />
-                      </button>
+                    {isAdmin ? (
+                      <>
+                        {t.estado === 'PENDIENTE' && (
+                          <button
+                            onClick={() => marcarCompletada(t.id)}
+                            className="btn-icon"
+                            style={{ color: 'var(--success)' }}
+                            title="Marcar como Completada"
+                          >
+                            <CheckCircle2 size={22} />
+                          </button>
+                        )}
+
+                        <button
+                          onClick={() => abrirModalEditar(t)}
+                          className="btn-secondary"
+                          style={{ padding: '6px 10px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                          title="Editar tarea"
+                        >
+                          <Edit3 size={14} /> Editar
+                        </button>
+
+                        <button
+                          onClick={() => setTareaAEliminar(t)}
+                          className="btn-secondary"
+                          style={{ padding: '6px 10px', fontSize: '0.8rem', color: 'var(--danger)', borderColor: 'rgba(239, 68, 68, 0.4)' }}
+                          title="Eliminar tarea"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </>
+                    ) : (
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Solo Lectura</span>
                     )}
-
-                    <button
-                      onClick={() => abrirModalEditar(t)}
-                      className="btn-secondary"
-                      style={{ padding: '6px 10px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                      title="Editar tarea"
-                    >
-                      <Edit3 size={14} /> Editar
-                    </button>
-
-                    <button
-                      onClick={() => setTareaAEliminar(t)}
-                      className="btn-secondary"
-                      style={{ padding: '6px 10px', fontSize: '0.8rem', color: 'var(--danger)', borderColor: 'rgba(239, 68, 68, 0.4)' }}
-                      title="Eliminar tarea"
-                    >
-                      <Trash2 size={14} />
-                    </button>
                   </div>
                 </div>
               );

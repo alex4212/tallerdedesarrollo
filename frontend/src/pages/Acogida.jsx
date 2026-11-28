@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import * as XLSX from "xlsx";
 import { fetchAPI } from "../services/api";
 import {
   RefreshCw,
@@ -21,6 +22,7 @@ import {
   ChevronRight,
   ShieldAlert,
   Trash2,
+  FileSpreadsheet,
 } from "lucide-react";
 
 // Posiciones simétricas y espaciadas para exactamente 5 casas (pentágono / estrella alrededor de la plaza)
@@ -31,6 +33,17 @@ const POSICIONES_5_CASAS = [
   { bottom: "8%", left: "10%", transform: "none" },            // Casa 4: Suroeste
   { top: "24%", left: "6%", transform: "none" },               // Casa 5: Noroeste
 ];
+
+const limpiarRut = (val) => (val || "").replace(/[^0-9kK]/g, "").toUpperCase().slice(0, 9);
+
+const formatearRut = (val) => {
+  const limpio = limpiarRut(val);
+  if (limpio.length <= 1) return limpio;
+  const cuerpo = limpio.slice(0, -1);
+  const dv = limpio.slice(-1);
+  const cuerpoConPuntos = cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${cuerpoConPuntos}-${dv}`;
+};
 
 export default function Acogida() {
   const [menores, setMenores] = useState([]);
@@ -59,6 +72,16 @@ export default function Acogida() {
   const [casaSeleccionada, setCasaSeleccionada] = useState("");
   const [asignandoId, setAsignandoId] = useState(null);
   const [menorAEliminar, setMenorAEliminar] = useState(null);
+
+  const user = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("user")) || {};
+    } catch {
+      return {};
+    }
+  })();
+  const isAdmin = user.role === "ADMIN" || user.role === "Jefa de Aldea";
+  const educadoraCasaId = user.houseId || user.casaId || null;
 
   const cargarDatos = async () => {
     setLoading(true);
@@ -95,15 +118,15 @@ export default function Acogida() {
   const totalDisponible = Math.max(0, totalCapacidad - totalOcupados);
   const menoresSinCasa = menores.filter((m) => !m.casaAsignadaId).length;
 
-    const registrarMenor = async (e) => {
+  const registrarMenor = async (e) => {
     e.preventDefault();
 
-    const rutLimpio = rutMenor.trim().toLowerCase();
+    const rutLimpio = limpiarRut(rutMenor);
     const folioLimpio = ordenTribunal.trim().toLowerCase();
 
-    const rutDuplicado = menores.find((m) => (m.rut || '').trim().toLowerCase() === rutLimpio);
+    const rutDuplicado = menores.find((m) => limpiarRut(m.rut) === rutLimpio);
     if (rutDuplicado) {
-      alert(`El RUT "${rutMenor.trim()}" ya está registrado para el menor ${rutDuplicado.nombre}.`);
+      alert(`El RUT "${formatearRut(rutMenor)}" ya está registrado para el menor ${rutDuplicado.nombre}.`);
       return;
     }
 
@@ -172,7 +195,7 @@ export default function Acogida() {
   };
 
   // Abrir el resumen integral de la casa
-    const eliminarMenor = async () => {
+  const eliminarMenor = async () => {
     if (!menorAEliminar) return;
     try {
       await fetchAPI(`/acogida/menores/${menorAEliminar.id}`, { method: 'DELETE' });
@@ -181,6 +204,96 @@ export default function Acogida() {
     } catch (err) {
       alert(err.message || 'Error al eliminar menor');
       setMenorAEliminar(null);
+    }
+  };
+
+  const exportarNominaExcel = () => {
+    try {
+      if (menores.length === 0) {
+        return alert("No hay menores registrados para exportar.");
+      }
+
+      const datos = menores.map((m, index) => ({
+        "N°": index + 1,
+        "RUT": m.rut ? formatearRut(m.rut) : "Sin RUT",
+        "Nombre Completo": m.nombre,
+        "Edad": m.edad !== undefined && m.edad !== null ? `${m.edad} años` : "N/A",
+        "Folio Legal (Tribunal)": m.folioLegal || "N/A",
+        "Estado Operacional": m.estado || "Sin asignar",
+        "Casa Asignada": m.casaNombre || (m.estado === "Egresado" ? "Egresado de la Aldea" : "Sin asignar"),
+        "Fecha Ingreso Sistema": m.fechaIngreso ? new Date(m.fechaIngreso).toLocaleDateString("es-CL") : "N/A",
+        "Fecha Asignación Casa": m.fechaIngresoCasa ? new Date(m.fechaIngresoCasa).toLocaleDateString("es-CL") : "N/A",
+        "Fecha Egreso": m.fechaEgreso ? new Date(m.fechaEgreso).toLocaleDateString("es-CL") : "N/A",
+        "Motivo de Egreso": m.motivoEgreso || "N/A",
+      }));
+
+      const casasAldea = casas.slice(0, 5);
+      const capacidadTotal = casasAldea.reduce((acc, c) => acc + (c.capacidad || 0), 0);
+      const ocupacionTotal = casasAldea.reduce((acc, c) => acc + (c.ocupacionActual || 0), 0);
+      const menoresActivos = menores.filter((m) => m.estado !== "Egresado").length;
+      const menoresSinAsignar = menores.filter((m) => !m.casaAsignadaId && m.estado !== "Egresado").length;
+      const menoresEgresados = menores.filter((m) => m.estado === "Egresado").length;
+
+      const resumen = [
+        { Concepto: "Institución", Valor: "Aldeas Infantiles SOS" },
+        { Concepto: "Tipo de Informe", Valor: "Nómina Oficial de Menores (Formato Mejor Niñez / SENAME)" },
+        { Concepto: "Fecha de Emisión", Valor: new Date().toLocaleDateString("es-CL") },
+        { Concepto: "Total Menores Histórico", Valor: menores.length },
+        { Concepto: "Menores Residentes Activos", Valor: menoresActivos },
+        { Concepto: "Menores Asignados a Casas", Valor: menoresActivos - menoresSinAsignar },
+        { Concepto: "Menores en Espera de Casa", Valor: menoresSinAsignar },
+        { Concepto: "Menores Egresados", Valor: menoresEgresados },
+        { Concepto: "Capacidad Total de la Aldea", Valor: `${capacidadTotal} cupos` },
+        { Concepto: "Ocupación Actual Consolidada", Valor: `${ocupacionTotal} plazas ocupadas` },
+        { Concepto: "% de Ocupación Global", Valor: capacidadTotal > 0 ? `${Math.round((ocupacionTotal / capacidadTotal) * 100)}%` : "0%" },
+      ];
+
+      const wb = XLSX.utils.book_new();
+      const wsNomina = XLSX.utils.json_to_sheet(datos);
+      const wsResumen = XLSX.utils.json_to_sheet(resumen);
+
+      wsNomina["!cols"] = [
+        { wch: 6 },
+        { wch: 14 },
+        { wch: 30 },
+        { wch: 10 },
+        { wch: 24 },
+        { wch: 18 },
+        { wch: 22 },
+        { wch: 20 },
+        { wch: 20 },
+        { wch: 15 },
+        { wch: 30 },
+      ];
+
+      wsResumen["!cols"] = [
+        { wch: 35 },
+        { wch: 30 },
+      ];
+
+      XLSX.utils.book_append_sheet(wb, wsNomina, "Nómina Mejor Niñez");
+      XLSX.utils.book_append_sheet(wb, wsResumen, "Resumen Operacional");
+
+      const fechaStr = new Date().toISOString().split("T")[0];
+      const nombreArchivo = `Nomina_Oficial_Mejor_Ninez_${fechaStr}.xlsx`;
+
+      const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+      const blob = new Blob([excelBuffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = nombreArchivo;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      alert(`Nómina oficial exportada exitosamente: ${nombreArchivo}`);
+    } catch (err) {
+      console.error("Error al exportar nómina a Excel:", err);
+      alert("Error al generar archivo Excel: " + (err.message || "Error desconocido"));
     }
   };
 
@@ -402,23 +515,44 @@ export default function Acogida() {
           <div>
             <h3 style={{ margin: 0 }}>Lista Histórica de Menores</h3>
             <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-              Asigna casas directamente desde la lista a los menores sin casa asignada.
+              {isAdmin
+                ? "Asigna casas directamente desde la lista a los menores sin casa asignada."
+                : "Terminal de consulta de menores (Modo Solo Lectura - Perfil Educadora)"}
             </span>
           </div>
           <div className="flex-align-center gap-2">
-            <button
-              className="btn-primary"
-              onClick={() => setShowModalRegistrar(true)}
-              style={{ width: "auto", padding: "8px 16px", display: "inline-flex", alignItems: "center", gap: "8px" }}
-            >
-              <UserPlus size={18} /> Agregar Menor
-            </button>
+            {isAdmin && (
+              <>
+                <button
+                  className="btn-primary"
+                  onClick={() => setShowModalRegistrar(true)}
+                  style={{ width: "auto", padding: "8px 16px", display: "inline-flex", alignItems: "center", gap: "8px" }}
+                >
+                  <UserPlus size={18} /> Agregar Menor
+                </button>
+                <button
+                  className="btn-secondary"
+                  onClick={() => setShowModalAsignar(true)}
+                  style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}
+                >
+                  <Home size={18} /> Asignar Casa
+                </button>
+              </>
+            )}
             <button
               className="btn-secondary"
-              onClick={() => setShowModalAsignar(true)}
-              style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}
+              onClick={exportarNominaExcel}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "rgba(16, 185, 129, 0.15)",
+                borderColor: "rgba(16, 185, 129, 0.4)",
+                color: "#34D399",
+              }}
+              title="Descargar nómina consolidada en Excel (Formato Oficial Mejor Niñez / SENAME)"
             >
-              <Home size={18} /> Asignar Casa
+              <FileSpreadsheet size={18} /> Exportar Nómina Excel
             </button>
           </div>
         </div>
@@ -457,30 +591,34 @@ export default function Acogida() {
 
                   return (
                     <tr key={m.id}>
-                      <td>{m.rut || "N/A"}</td>
+                      <td>{m.rut ? formatearRut(m.rut) : "N/A"}</td>
                       <td style={{ fontWeight: "500", color: "white" }}>{m.nombre}</td>
                       <td>{m.folioLegal || "N/A"}</td>
                       <td>
                         {esSinAsignar ? (
-                          <select
-                            className="table-select-casa"
-                            value=""
-                            disabled={asignandoId === m.id}
-                            onChange={(e) => handleAsignarCasaFila(m, e.target.value)}
-                            title="Selecciona una casa para asignar al menor"
-                          >
-                            <option value="" disabled>
-                              {asignandoId === m.id ? "Asignando..." : "Asignar casa..."}
-                            </option>
-                            {casasAldea.map((c) => {
-                              const estaLlena = c.ocupacionActual >= c.capacidad;
-                              return (
-                                <option key={c.id} value={c.id} disabled={estaLlena}>
-                                  {c.nombre} ({c.ocupacionActual}/{c.capacidad}){estaLlena ? " - Llena" : ""}
-                                </option>
-                              );
-                            })}
-                          </select>
+                          isAdmin ? (
+                            <select
+                              className="table-select-casa"
+                              value=""
+                              disabled={asignandoId === m.id}
+                              onChange={(e) => handleAsignarCasaFila(m, e.target.value)}
+                              title="Selecciona una casa para asignar al menor"
+                            >
+                              <option value="" disabled>
+                                {asignandoId === m.id ? "Asignando..." : "Asignar casa..."}
+                              </option>
+                              {casasAldea.map((c) => {
+                                const estaLlena = c.ocupacionActual >= c.capacidad;
+                                return (
+                                  <option key={c.id} value={c.id} disabled={estaLlena}>
+                                    {c.nombre} ({c.ocupacionActual}/{c.capacidad}){estaLlena ? " - Llena" : ""}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                          ) : (
+                            <span className="badge pendiente">Sin asignar</span>
+                          )
                         ) : (
                           <span className="casa-asignada-tag">
                             <Home size={15} />
@@ -489,21 +627,25 @@ export default function Acogida() {
                           </span>
                         )}
                       </td>
-                                            <td>
+                      <td>
                         <span className={`badge ${esSinAsignar ? "pendiente" : "aprobado"}`}>
                           {esSinAsignar ? "Sin asignar" : (m.estado || "Asignado a Casa")}
                         </span>
                       </td>
                       <td>
-                        <button
-                          type="button"
-                          className="btn-secondary"
-                          title="Eliminar menor del sistema"
-                          style={{ padding: "5px 10px", color: "var(--danger)", borderColor: "rgba(239,68,68,0.4)", display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.8rem" }}
-                          onClick={() => setMenorAEliminar(m)}
-                        >
-                          <Trash2 size={14} /> Eliminar
-                        </button>
+                        {isAdmin ? (
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            title="Eliminar menor del sistema"
+                            style={{ padding: "5px 10px", color: "var(--danger)", borderColor: "rgba(239,68,68,0.4)", display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.8rem" }}
+                            onClick={() => setMenorAEliminar(m)}
+                          >
+                            <Trash2 size={14} /> Eliminar
+                          </button>
+                        ) : (
+                          <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>Solo lectura</span>
+                        )}
                       </td>
                     </tr>
                   );
@@ -638,9 +780,8 @@ export default function Acogida() {
                 </div>
 
                 <div
-                  className={`badge ${
-                    casaResumen.ocupacionActual >= casaResumen.capacidad ? "rechazado" : "aprobado"
-                  }`}
+                  className={`badge ${casaResumen.ocupacionActual >= casaResumen.capacidad ? "rechazado" : "aprobado"
+                    }`}
                   style={{ padding: "6px 12px" }}
                 >
                   {casaResumen.ocupacionActual >= casaResumen.capacidad ? "Llena" : "Disponible"}
@@ -702,7 +843,7 @@ export default function Acogida() {
                       <div>
                         <strong style={{ color: "white", fontSize: "0.9rem", display: "block" }}>{n.nombre}</strong>
                         <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                          RUT: {n.rut || "Sin RUT"} • Folio: {n.folioLegal || "N/A"}
+                          RUT: {n.rut ? formatearRut(n.rut) : "Sin RUT"} • Folio: {n.folioLegal || "N/A"}
                         </span>
                       </div>
                       <span className="badge aprobado" style={{ fontSize: "0.72rem" }}>
@@ -765,13 +906,12 @@ export default function Acogida() {
                         </div>
                       </div>
                       <span
-                        className={`badge ${
-                          t.estado === "COMPLETADA"
+                        className={`badge ${t.estado === "COMPLETADA"
                             ? "aprobado"
                             : t.estado === "EN_PROGRESO"
-                            ? "pendiente"
-                            : "rechazado"
-                        }`}
+                              ? "pendiente"
+                              : "rechazado"
+                          }`}
                         style={{ fontSize: "0.72rem" }}
                       >
                         {t.estado || "PENDIENTE"}
@@ -944,9 +1084,10 @@ export default function Acogida() {
                 <input
                   type="text"
                   value={rutMenor}
-                  onChange={(e) => setRutMenor(e.target.value)}
+                  onChange={(e) => setRutMenor(formatearRut(e.target.value))}
+                  maxLength={12}
                   required
-                  placeholder="12.345.678-9"
+                  placeholder="Ej: 123456789 → 12.345.678-9"
                 />
               </div>
               <div className="input-group">

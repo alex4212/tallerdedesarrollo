@@ -1,7 +1,12 @@
 import { Router } from 'express';
 import * as mantenimientoController from '../controllers/mantenimiento.controller.js';
 import { verifyToken, isAdmin } from '../middlewares/auth.middleware.js';
-import { validateTask, validateTaskStatus } from '../validations/mantenimiento.validation.js';
+import { validate } from '../middlewares/validate.middleware.js';
+import {
+  crearTareaSchema,
+  actualizarTareaSchema,
+  actualizarEstadoTareaSchema
+} from '../validations/mantenimiento.validation.js';
 
 const router = Router();
 
@@ -9,11 +14,12 @@ router.use(verifyToken);
 
 router.get('/tareas', mantenimientoController.obtenerTareas);
 
-router.post('/tareas', isAdmin, validateTask, mantenimientoController.crearTarea);
+// Emisión de alertas de mantenimiento (Educadoras para su casa, Admin para cualquiera)
+router.post('/tareas', validate(crearTareaSchema), mantenimientoController.crearTarea);
 
-router.patch('/tareas/:id/estado', validateTaskStatus, mantenimientoController.actualizarEstadoTarea);
+router.patch('/tareas/:id/estado', validate(actualizarEstadoTareaSchema), mantenimientoController.actualizarEstadoTarea);
 
-router.put('/tareas/:id', validateTask, mantenimientoController.actualizarTarea);
+router.put('/tareas/:id', validate(actualizarTareaSchema), mantenimientoController.actualizarTarea);
 router.delete('/tareas/:id', mantenimientoController.eliminarTarea);
 
 export default router;

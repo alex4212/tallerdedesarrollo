@@ -53,6 +53,7 @@ const setupDatabase = async () => {
       CREATE TABLE IF NOT EXISTS gastos (
         id SERIAL PRIMARY KEY,
         casa_id INT REFERENCES casas(id),
+        usuario_id INT REFERENCES usuarios(id),
         monto NUMERIC NOT NULL,
         descripcion TEXT NOT NULL,
         url_boleta TEXT,
@@ -62,6 +63,8 @@ const setupDatabase = async () => {
         fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
+
+    await pool.query(`ALTER TABLE gastos ADD COLUMN IF NOT EXISTS usuario_id INT REFERENCES usuarios(id);`);
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS usuarios (
@@ -78,13 +81,20 @@ const setupDatabase = async () => {
       CREATE TABLE IF NOT EXISTS tareas_mantenimiento (
         id SERIAL PRIMARY KEY,
         casa_id INT REFERENCES casas(id) ON DELETE CASCADE,
+        usuario_id INT REFERENCES usuarios(id),
         descripcion TEXT NOT NULL,
         estado VARCHAR(50) DEFAULT 'PENDIENTE',
         fecha_limite VARCHAR(50) DEFAULT 'Sin fecha',
         tipo VARCHAR(50) DEFAULT 'CORRECTIVO',
+        urgencia VARCHAR(50) DEFAULT 'MEDIA',
+        observaciones TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
+
+    await pool.query(`ALTER TABLE tareas_mantenimiento ADD COLUMN IF NOT EXISTS usuario_id INT REFERENCES usuarios(id);`);
+    await pool.query(`ALTER TABLE tareas_mantenimiento ADD COLUMN IF NOT EXISTS urgencia VARCHAR(50) DEFAULT 'MEDIA';`);
+    await pool.query(`ALTER TABLE tareas_mantenimiento ADD COLUMN IF NOT EXISTS observaciones TEXT;`);
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS turnos_educadoras (
@@ -127,15 +137,24 @@ const setupDatabase = async () => {
       console.log('>>> Usuario Administrador (ivresse.jorquera@aldeasinfantiles.cl) garantizado');
     }
 
-    const eduEmail = 'maria.perez@aldeasinfantiles.cl';
-    const eduCheck = await pool.query('SELECT id FROM usuarios WHERE LOWER(email) = $1', [eduEmail]);
-    if (eduCheck.rows.length === 0) {
-      const hashEdu = await bcrypt.hash('Maria Perez', 10);
-      await pool.query(`
-        INSERT INTO usuarios (nombre, email, password_hash, role, casa_id) VALUES
-        ($1, $2, $3, 'EDUCADORA', 1)
-      `, ['María Pérez', eduEmail, hashEdu]);
-      console.log('>>> Usuario Educadora (maria.perez@aldeasinfantiles.cl) garantizado');
+    const defaultEducadoras = [
+      { nombre: 'María Pérez', email: 'maria.perez@aldeasinfantiles.cl', pass: 'Maria Perez', casaId: 1 },
+      { nombre: 'Carmen Rojas', email: 'carmen.rojas@aldeasinfantiles.cl', pass: 'Carmen Rojas', casaId: 2 },
+      { nombre: 'Lucía Gómez', email: 'lucia.gomez@aldeasinfantiles.cl', pass: 'Lucia Gomez', casaId: 3 },
+      { nombre: 'Ana Soto', email: 'ana.soto@aldeasinfantiles.cl', pass: 'Ana Soto', casaId: 4 },
+      { nombre: 'Rosa Díaz', email: 'rosa.diaz@aldeasinfantiles.cl', pass: 'Rosa Diaz', casaId: 5 }
+    ];
+
+    for (const edu of defaultEducadoras) {
+      const check = await pool.query('SELECT id FROM usuarios WHERE LOWER(email) = $1', [edu.email.toLowerCase()]);
+      if (check.rows.length === 0) {
+        const hash = await bcrypt.hash(edu.pass, 10);
+        await pool.query(`
+          INSERT INTO usuarios (nombre, email, password_hash, role, casa_id) VALUES
+          ($1, $2, $3, 'EDUCADORA', $4)
+        `, [edu.nombre, edu.email.toLowerCase(), hash, edu.casaId]);
+        console.log(`>>> Usuario Educadora (${edu.email}) garantizado para Casa ${edu.casaId}`);
+      }
     }
 
     // Insertar educadoras por defecto si no existen
