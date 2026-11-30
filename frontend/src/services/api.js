@@ -1,6 +1,4 @@
 const resolveApiUrl = () => {
-  // Si la página la sirve el propio backend (puerto 3000 o 1626), usar siempre la misma
-  // origen: evita depender de VITE_API_URL mal configurado.
   if (typeof window !== 'undefined' && (window.location.port === '3000' || window.location.port === '1626')) {
     return '/api';
   }
@@ -51,7 +49,6 @@ export const fetchAPI = async (endpoint, options = {}) => {
   }
 
   if (!response.ok) {
-    // Solo redirigir a login si el token expiró o es inválido (no en el intento de login)
     if (!endpoint.includes('/auth/login') && (response.status === 401 || (response.status === 403 && data.message === 'Token inválido'))) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');

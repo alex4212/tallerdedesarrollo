@@ -14,7 +14,6 @@ const isTokenValid = () => {
   try {
     const parts = token.split('.');
     if (parts.length !== 3) return false;
-    // Normalizar Base64URL a Base64 estándar antes de decodificar
     const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
     const jsonPayload = decodeURIComponent(
       atob(base64)

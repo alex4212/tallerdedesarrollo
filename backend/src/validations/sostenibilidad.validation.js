@@ -38,7 +38,6 @@ export const actualizarEstadoGastoSchema = Joi.object({
   })
 });
 
-// Middleware de compatibilidad
 export const validateExpense = (req, res, next) => {
   const schema = (req.method === 'PUT' || req.method === 'PATCH') ? actualizarGastoSchema : crearGastoSchema;
   const { error, value } = schema.validate(req.body, { stripUnknown: true });

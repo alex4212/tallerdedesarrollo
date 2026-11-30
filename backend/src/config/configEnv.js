@@ -32,8 +32,6 @@ const EMAIL_PORT = process.env.EMAIL_PORT;
 const EMAIL_USER = process.env.EMAIL_USER;
 const EMAIL_PASS = process.env.EMAIL_PASS;
 
-// Log temporal para verificar qué se está cargando realmente.
-// Bórralo (o comenta la línea) una vez que confirmes que la conexión funciona.
 console.log('>>> DATABASE_URL cargada:', DATABASE_URL.replace(DB_PASSWORD, '****'));
 
 export {

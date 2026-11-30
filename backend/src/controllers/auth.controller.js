@@ -34,7 +34,6 @@ const login = async (req, res) => {
       console.error('>>> [AUTH] Error comparando hash:', bcryptErr.message);
     }
 
-    // Fallback: si la contraseña en BD fue guardada en texto plano en migraciones anteriores
     if (!passwordMatch && user.password_hash === password) {
       console.log('>>> [AUTH] Contraseña coincidió con texto plano. Actualizando hash a bcrypt...');
       passwordMatch = true;

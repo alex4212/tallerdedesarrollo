@@ -33,7 +33,6 @@ export default function Mantenimiento() {
   const isAdmin = user.role === 'ADMIN' || user.role === 'Jefa de Aldea';
   const educadoraCasaId = user.houseId || user.casaId || null;
 
-  // Form State
   const [showModal, setShowModal] = useState(false);
   const [editandoTarea, setEditandoTarea] = useState(null);
   const [casaId, setCasaId] = useState('');
@@ -41,14 +40,12 @@ export default function Mantenimiento() {
   const [tipo, setTipo] = useState('CORRECTIVO');
   const [fechaLimite, setFechaLimite] = useState('');
 
-  // Delete Confirmation State
   const [tareaAEliminar, setTareaAEliminar] = useState(null);
 
-  // Filters State
   const [busqueda, setBusqueda] = useState('');
-  const [filtroEstado, setFiltroEstado] = useState('TODAS'); // 'TODAS' | 'PENDIENTE' | 'COMPLETADA'
+  const [filtroEstado, setFiltroEstado] = useState('TODAS');
   const [filtroCasa, setFiltroCasa] = useState('TODAS');
-  const [filtroTipo, setFiltroTipo] = useState('TODOS'); // 'TODOS' | 'CORRECTIVO' | 'PREVENTIVO'
+  const [filtroTipo, setFiltroTipo] = useState('TODOS');
 
   const cargarTareas = async () => {
     setLoading(true);
@@ -152,7 +149,6 @@ export default function Mantenimiento() {
     }
   };
 
-  // Helper para calcular urgencia de fecha
   const getUrgencia = (fechaStr, estado) => {
     if (estado === 'COMPLETADA') return { tipo: 'completada', texto: 'Completada' };
     if (!fechaStr || fechaStr === 'Sin fecha') return { tipo: 'sin-fecha', texto: 'Sin fecha' };
@@ -174,7 +170,6 @@ export default function Mantenimiento() {
     return { tipo: 'a-tiempo', texto: `Plazo: ${diffDias} d` };
   };
 
-  // Estadísticas KPI
   const stats = useMemo(() => {
     const total = tareas.length;
     const pendientes = tareas.filter(t => t.estado === 'PENDIENTE').length;
@@ -192,7 +187,6 @@ export default function Mantenimiento() {
     return { total, pendientes, completadas, criticas };
   }, [tareas]);
 
-  // Tareas filtradas
   const tareasFiltradas = useMemo(() => {
     return tareas.filter(t => {
       if (filtroEstado !== 'TODAS' && t.estado !== filtroEstado) return false;
@@ -210,7 +204,6 @@ export default function Mantenimiento() {
 
   return (
     <div className="page-fade-in">
-      {/* Header */}
       <div className="glass-card header-card mb-6">
         <div className="flex-between" style={{ flexWrap: 'wrap', gap: '15px' }}>
           <div>
@@ -234,7 +227,6 @@ export default function Mantenimiento() {
         </div>
       </div>
 
-      {/* Grid de KPIs Ejecutivos */}
       <div className="kpi-grid">
         <div className="kpi-card">
           <div className="kpi-icon-wrap primary">
@@ -281,7 +273,6 @@ export default function Mantenimiento() {
         </div>
       </div>
 
-      {/* Barra de Filtros y Búsqueda */}
       <div className="glass-card mb-6">
         <div className="filter-toolbar">
           <div className="search-input-wrap">
@@ -357,7 +348,6 @@ export default function Mantenimiento() {
           </div>
         </div>
 
-        {/* Listado de Tareas */}
         <div className="list-container">
           {loading ? (
             <p className="text-center text-muted" style={{ padding: '30px' }}>Cargando tareas...</p>
@@ -449,7 +439,6 @@ export default function Mantenimiento() {
         </div>
       </div>
 
-      {/* Modal Crear / Editar Tarea */}
       {showModal && (
         <div className="modal-overlay" onClick={cerrarModal}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -563,7 +552,6 @@ export default function Mantenimiento() {
         </div>
       )}
 
-      {/* Modal Confirmar Eliminación */}
       {tareaAEliminar && (
         <div className="modal-overlay" onClick={() => setTareaAEliminar(null)}>
           <div className="modal-content" style={{ maxWidth: '420px' }} onClick={(e) => e.stopPropagation()}>

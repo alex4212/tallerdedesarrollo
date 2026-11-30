@@ -26,7 +26,6 @@ export const actualizarEstadoTareaSchema = Joi.object({
   })
 });
 
-// Funciones de middleware para compatibilidad si se invocan directamente
 export const validateTask = (req, res, next) => {
   const { error, value } = crearTareaSchema.validate(req.body, { stripUnknown: true });
   if (error) {

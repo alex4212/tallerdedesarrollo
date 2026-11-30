@@ -10,8 +10,6 @@ const __dirname = dirname(__filename);
 
 const PORT = process.env.PORT || 1626;
 
-// Escuchar primero: así el puerto siempre queda tomado por el backend
-// (y no por otro servidor), aunque la base de datos tarde o falle.
 const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server is running on port ${PORT}`);
 });
@@ -21,8 +19,6 @@ server.on('error', (err) => {
   process.exit(1);
 });
 
-// Puertos adicionales (ej. EXTRA_PORTS=3000,80): en Docker el puerto público
-// puede estar mapeado a otro puerto interno. Si alguno falla, se ignora.
 (process.env.EXTRA_PORTS || '')
   .split(',')
   .map((p) => parseInt(p.trim(), 10))

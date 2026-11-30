@@ -110,7 +110,6 @@ const setupDatabase = async () => {
       );
     `);
 
-    // Insertar casas por defecto si no existen antes de asignar usuarios a casas
     const casasCount = await pool.query('SELECT COUNT(*) FROM casas');
     if (parseInt(casasCount.rows[0].count, 10) === 0) {
       await pool.query(`
@@ -125,7 +124,6 @@ const setupDatabase = async () => {
       console.log('>>> Casas por defecto creadas');
     }
 
-    // Insertar usuarios por defecto si no existen
     const adminEmail = 'ivresse.jorquera@aldeasinfantiles.cl';
     const adminCheck = await pool.query('SELECT id FROM usuarios WHERE LOWER(email) = $1', [adminEmail]);
     if (adminCheck.rows.length === 0) {
@@ -157,7 +155,6 @@ const setupDatabase = async () => {
       }
     }
 
-    // Insertar educadoras por defecto si no existen
     const educadorasCount = await pool.query('SELECT COUNT(*) FROM educadoras');
     if (parseInt(educadorasCount.rows[0].count, 10) === 0) {
       await pool.query(`
@@ -172,7 +169,6 @@ const setupDatabase = async () => {
       console.log('>>> Educadoras por defecto creadas');
     }
 
-    // Insertar tarea de mantenimiento inicial si no existe
     const tareasCount = await pool.query('SELECT COUNT(*) FROM tareas_mantenimiento');
     if (parseInt(tareasCount.rows[0].count, 10) === 0) {
       await pool.query(`
@@ -182,7 +178,6 @@ const setupDatabase = async () => {
       console.log('>>> Tareas de mantenimiento iniciales creadas');
     }
 
-    // Insertar turnos de educadoras si no existen
     const turnosCount = await pool.query('SELECT COUNT(*) FROM turnos_educadoras');
     if (parseInt(turnosCount.rows[0].count, 10) === 0) {
       await pool.query(`

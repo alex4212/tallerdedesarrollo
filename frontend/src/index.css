@@ -26,7 +26,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Utils */
 .text-muted { color: var(--text-muted); }
 .text-center { text-align: center; }
 .mb-4 { margin-bottom: 1rem; }
@@ -36,7 +35,6 @@ body {
 .flex-align-center { display: flex; align-items: center; }
 .gap-2 { gap: 0.5rem; }
 
-/* Animaciones de Fondo para Login */
 .bg-shape {
   position: absolute;
   border-radius: 50%;
@@ -66,7 +64,6 @@ body {
   100% { transform: translate(-50px, 50px) scale(0.9); }
 }
 
-/* Efecto Fade In */
 .page-fade-in {
   animation: fadeIn 0.4s ease-out;
 }
@@ -76,7 +73,6 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Efecto Spinner */
 .spin {
   animation: spin 1s linear infinite;
 }
@@ -85,8 +81,6 @@ body {
   to { transform: rotate(360deg); }
 }
 
-
-/* Clases Utilitarias Glassmorphism */
 .glass-container {
   background: var(--glass-bg);
   backdrop-filter: blur(16px);
@@ -104,7 +98,6 @@ body {
   padding: 24px;
 }
 
-/* House Cards Hover Overlay */
 .house-card {
   position: relative;
   overflow: hidden;
@@ -152,7 +145,6 @@ body {
   justify-content: space-between;
 }
 
-/* Login */
 .login-screen {
   min-height: 100vh;
   display: flex;
@@ -201,7 +193,6 @@ input:focus {
   background: rgba(255, 255, 255, 0.1);
 }
 
-/* Botones */
 button {
   cursor: pointer;
 }
@@ -273,7 +264,6 @@ button {
   font-size: 0.9rem;
 }
 
-/* Dashboard Layout */
 .dashboard-layout {
   display: flex;
   height: 100vh;
@@ -360,7 +350,6 @@ button {
   background: rgba(239, 68, 68, 0.1);
 }
 
-/* Content Area */
 .dashboard-content {
   flex: 1;
   padding: 40px;
@@ -372,7 +361,6 @@ button {
   margin-bottom: 10px;
 }
 
-/* Tables */
 .table-container {
   overflow-x: auto;
 }
@@ -390,7 +378,6 @@ th {
   font-weight: 500;
 }
 
-/* List Items */
 .list-item {
   display: flex;
   justify-content: space-between;
@@ -441,7 +428,6 @@ th {
   color: #64748b;
 }
 
-/* Soporte global para todos los dropdowns y selects en modo oscuro */
 select {
   color-scheme: dark;
 }
@@ -477,7 +463,6 @@ select option:disabled {
   border: 1px solid rgba(16, 185, 129, 0.2);
 }
 
-/* Forms */
 .inline-form {
   display: flex;
   gap: 15px;
@@ -485,7 +470,6 @@ select option:disabled {
 .inline-form input { flex: 1; }
 .inline-form button { width: auto; padding: 12px 24px; }
 
-/* Modales */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -551,7 +535,6 @@ select option:disabled {
   to { opacity: 1; transform: scale(1); }
 }
 
-/* Map Dashboard Styles */
 .village-map-container {
   position: relative;
   width: 100%;
@@ -705,7 +688,6 @@ select option:disabled {
   }
 }
 
-/* Executive KPI Grid */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -773,7 +755,6 @@ select option:disabled {
   margin-top: 2px;
 }
 
-/* Filter Toolbar */
 .filter-toolbar {
   display: flex;
   align-items: center;
@@ -849,7 +830,6 @@ select option:disabled {
   font-weight: 600;
 }
 
-/* House budget breakdown */
 .budget-distribution-card {
   margin-bottom: 24px;
 }
@@ -891,7 +871,6 @@ select option:disabled {
   transition: width 0.4s ease;
 }
 
-/* Urgency badges for tasks */
 .urgency-badge {
   display: inline-flex;
   align-items: center;
@@ -920,7 +899,6 @@ select option:disabled {
   border: 1px solid rgba(59, 130, 246, 0.25);
 }
 
-/* Type badges */
 .task-type-badge {
   display: inline-flex;
   align-items: center;
@@ -944,6 +922,4 @@ select option:disabled {
   color: #7dd3fc;
   border: 1px solid rgba(14, 165, 233, 0.3);
 }
-
-
 

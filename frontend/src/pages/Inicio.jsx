@@ -32,26 +32,22 @@ export default function Inicio() {
   const [gastos, setGastos] = useState([]);
   const [tareas, setTareas] = useState([]);
   const [turnos, setTurnos] = useState([]);
-  const [pestanaBandeja, setPestanaBandeja] = useState('gastos'); // 'gastos' | 'mantenimiento'
+  const [pestanaBandeja, setPestanaBandeja] = useState('gastos');
   const [procesandoId, setProcesandoId] = useState(null);
   const navigate = useNavigate();
 
-  // Modales de Acción Rápida para Educadora
   const [showModalGasto, setShowModalGasto] = useState(false);
   const [showModalMantenimiento, setShowModalMantenimiento] = useState(false);
 
-  // Modales Emergentes para Administración
   const [showModalSemaforo, setShowModalSemaforo] = useState(false);
   const [showModalBandeja, setShowModalBandeja] = useState(false);
 
-  // Formulario Reportar Gasto (Educadora)
   const [montoGasto, setMontoGasto] = useState('');
   const [descGasto, setDescGasto] = useState('');
   const [catGasto, setCatGasto] = useState('COMESTIBLES');
   const [estGasto, setEstGasto] = useState('');
   const [guardandoGasto, setGuardandoGasto] = useState(false);
 
-  // Formulario Solicitar Mantenimiento (Educadora)
   const [descMantenimiento, setDescMantenimiento] = useState('');
   const [urgenciaMantenimiento, setUrgenciaMantenimiento] = useState('MEDIA');
   const [obsMantenimiento, setObsMantenimiento] = useState('');
@@ -97,7 +93,6 @@ export default function Inicio() {
     cargarDatos();
   }, []);
 
-  // Métricas Globales (Admin)
   const casasAldea = casas.slice(0, 5);
   const capacidadTotal = casasAldea.reduce((acc, c) => acc + (c.capacidad || 0), 0);
   const ocupacionTotal = casasAldea.reduce((acc, c) => acc + (c.ocupacionActual || 0), 0);
@@ -110,7 +105,6 @@ export default function Inicio() {
   const montoPendiente = gastosPendientes.reduce((acc, g) => acc + Number(g.monto || 0), 0);
   const tareasPendientes = tareas.filter((t) => t.estado === 'PENDIENTE');
 
-  // Semáforo de Sobrecupo por Casa (Admin)
   const SEMAFORO_CONFIG = {
     LLENO: {
       label: 'LLENO',
@@ -166,7 +160,6 @@ export default function Inicio() {
   const casasLlenasCount = casasSemaforo.filter((c) => c.estadoSemaforo === 'LLENO').length;
   const casasAlertaCount = casasSemaforo.filter((c) => c.estadoSemaforo === 'ALERTA').length;
 
-  // Distribución Presupuestaria Visual: Comestibles vs Aseo y Limpieza (excluye rechazados)
   const gastosPresupuesto = gastos.filter((g) => g.estado !== 'RECHAZADO');
   const gastosComestibles = gastosPresupuesto.filter((g) => g.categoria !== 'ASEO_Y_LIMPIEZA');
   const gastosAseo = gastosPresupuesto.filter((g) => g.categoria === 'ASEO_Y_LIMPIEZA');
@@ -184,13 +177,11 @@ export default function Inicio() {
   const pctComestibles = totalPresupuesto > 0 ? Math.round((totalComestibles / totalPresupuesto) * 100) : 0;
   const pctAseo = totalPresupuesto > 0 ? 100 - pctComestibles : 0;
 
-  // Datos específicos para Educadora ("Mi Casa")
   const miCasa = casas.find((c) => c.id === miCasaId) || { nombre: `Casa ${miCasaId}`, capacidad: 5, ocupacionActual: 0 };
   const misNinos = menores.filter((m) => m.casaAsignadaId === miCasaId && m.estado !== 'Egresado');
   const misGastos = gastos.filter((g) => g.casaId === miCasaId || g.usuarioId === user.id);
   const misTareas = tareas.filter((t) => t.casaId === miCasaId || t.usuarioId === user.id);
 
-  // Acciones Administrativas de Aprobación
   const handleAprobarRechazarGasto = async (gastoId, nuevoEstado) => {
     setProcesandoId(`gasto-${gastoId}`);
     try {
@@ -221,7 +212,6 @@ export default function Inicio() {
     }
   };
 
-  // Enviar reporte de gasto (Educadora)
   const handleSubmitGasto = async (e) => {
     e.preventDefault();
     if (!montoGasto || isNaN(Number(montoGasto)) || Number(montoGasto) <= 0) {
@@ -256,7 +246,6 @@ export default function Inicio() {
     }
   };
 
-  // Enviar alerta de mantenimiento (Educadora)
   const handleSubmitMantenimiento = async (e) => {
     e.preventDefault();
     if (!descMantenimiento.trim()) {
@@ -289,7 +278,6 @@ export default function Inicio() {
 
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* ── Encabezado Principal ── */}
       <div className="glass-container" style={{ padding: '24px 28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <span style={{ fontSize: '0.82rem', color: '#818CF8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
@@ -314,12 +302,8 @@ export default function Inicio() {
         </button>
       </div>
 
-      {/* ══════════════════════════════════════════════════════════════
-          VISTA 1: EDUCADORA ("MI CASA" + BOTONES DE ACCIÓN RÁPIDA)
-         ══════════════════════════════════════════════════════════════ */}
       {!isAdmin && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-          {/* Banner de Acciones Rápidas */}
           <div
             className="glass-container"
             style={{
@@ -386,7 +370,6 @@ export default function Inicio() {
             </div>
           </div>
 
-          {/* Niños asignados a Mi Casa (Solo Lectura) */}
           <div className="glass-container" style={{ padding: '24px' }}>
             <div className="flex-between mb-3">
               <div>
@@ -438,9 +421,7 @@ export default function Inicio() {
             )}
           </div>
 
-          {/* Historial de Avisos Emitidos por Mi Casa */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
-            {/* Avisos de Gastos Emitidos */}
             <div className="glass-container" style={{ padding: '22px' }}>
               <div className="flex-between mb-3">
                 <h4 style={{ margin: 0, fontSize: '0.98rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -478,7 +459,6 @@ export default function Inicio() {
               )}
             </div>
 
-            {/* Alertas de Mantenimiento Emitidas */}
             <div className="glass-container" style={{ padding: '22px' }}>
               <div className="flex-between mb-3">
                 <h4 style={{ margin: 0, fontSize: '0.98rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -519,14 +499,9 @@ export default function Inicio() {
         </div>
       )}
 
-      {/* ══════════════════════════════════════════════════════════════
-          VISTA 2: ADMINISTRACIÓN (BANDEJA DE AVISOS + KPIS GLOBALES)
-         ══════════════════════════════════════════════════════════════ */}
       {isAdmin && (
         <>
-          {/* Tarjetas de Métricas Globales (KPIs) */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '18px' }}>
-            {/* KPI 1: Ocupación Global */}
             <div className="glass-container" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
@@ -547,7 +522,6 @@ export default function Inicio() {
               </p>
             </div>
 
-            {/* KPI 2: Menores sin Asignar */}
             <div className="glass-container" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
@@ -565,7 +539,6 @@ export default function Inicio() {
               </p>
             </div>
 
-            {/* KPI 3: Gastos Pendientes */}
             <div className="glass-container" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
@@ -583,7 +556,6 @@ export default function Inicio() {
               </p>
             </div>
 
-            {/* KPI 4: Mantenimiento Urgente */}
             <div className="glass-container" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
@@ -602,7 +574,6 @@ export default function Inicio() {
             </div>
           </div>
 
-          {/* ── ACCESOS EMERGENTES: SEMÁFORO DE CAPACIDAD Y BANDEJA DE AVISOS ── */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
             <button
               type="button"
@@ -703,7 +674,6 @@ export default function Inicio() {
             </button>
           </div>
 
-          {/* ── DISTRIBUCIÓN PRESUPUESTARIA VISUAL (COMESTIBLES VS ASEO) ── */}
           <div className="glass-container" style={{ padding: '22px 24px' }}>
             <div className="flex-between" style={{ flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
               <div>
@@ -734,7 +704,6 @@ export default function Inicio() {
               </div>
             </div>
 
-            {/* Barra Comparativa Única */}
             <div style={{ marginBottom: '18px' }}>
               <div
                 style={{
@@ -809,7 +778,6 @@ export default function Inicio() {
               </div>
             </div>
 
-            {/* Desglose Comparativo */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
               <div
                 style={{
@@ -893,7 +861,6 @@ export default function Inicio() {
             </div>
           </div>
 
-          {/* Accesos Rápidos y Turnos de Educadoras */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
             <div className="glass-container" style={{ padding: '22px' }}>
               <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-light)', marginBottom: '16px' }}>
@@ -964,9 +931,6 @@ export default function Inicio() {
         </>
       )}
 
-      {/* ══════════════════════════════════════════════════════════════
-          MODAL 1: REPORTAR GASTO (EDUCADORA)
-         ══════════════════════════════════════════════════════════════ */}
       {showModalGasto && (
         <div className="modal-overlay" onClick={() => setShowModalGasto(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '480px' }}>
@@ -1046,9 +1010,6 @@ export default function Inicio() {
         </div>
       )}
 
-      {/* ══════════════════════════════════════════════════════════════
-          MODAL 2: SOLICITAR MANTENIMIENTO (EDUCADORA)
-         ══════════════════════════════════════════════════════════════ */}
       {showModalMantenimiento && (
         <div className="modal-overlay" onClick={() => setShowModalMantenimiento(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '480px' }}>
@@ -1115,9 +1076,6 @@ export default function Inicio() {
         </div>
       )}
 
-      {/* ══════════════════════════════════════════════════════════════
-          MODAL 3 (EMERGENTE ADMIN): MONITOR DE CAPACIDAD POR CASA
-         ══════════════════════════════════════════════════════════════ */}
       {isAdmin && showModalSemaforo && (
         <div className="modal-overlay" onClick={() => setShowModalSemaforo(false)}>
           <div
@@ -1177,7 +1135,6 @@ export default function Inicio() {
               </button>
             </div>
 
-            {/* Leyenda del Semáforo */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '0.78rem', color: 'var(--text-muted)', flexWrap: 'wrap', marginBottom: '18px' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                 <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#10B981', display: 'inline-block' }} />
@@ -1279,9 +1236,6 @@ export default function Inicio() {
         </div>
       )}
 
-      {/* ══════════════════════════════════════════════════════════════
-          MODAL 4 (EMERGENTE ADMIN): BANDEJA DE AVISOS Y SOLICITUDES
-         ══════════════════════════════════════════════════════════════ */}
       {isAdmin && showModalBandeja && (
         <div className="modal-overlay" onClick={() => setShowModalBandeja(false)}>
           <div
@@ -1321,7 +1275,6 @@ export default function Inicio() {
               </button>
             </div>
 
-            {/* Selector de Pestañas */}
             <div style={{ display: 'inline-flex', gap: '8px', background: 'rgba(255,255,255,0.06)', padding: '4px', borderRadius: '8px', marginBottom: '18px' }}>
               <button
                 onClick={() => setPestanaBandeja('gastos')}
@@ -1357,7 +1310,6 @@ export default function Inicio() {
               </button>
             </div>
 
-            {/* TAB 1: AVISOS DE GASTOS */}
             {pestanaBandeja === 'gastos' && (
               <div>
                 {gastosPendientes.length === 0 ? (
@@ -1430,7 +1382,6 @@ export default function Inicio() {
               </div>
             )}
 
-            {/* TAB 2: ALERTAS DE MANTENIMIENTO */}
             {pestanaBandeja === 'mantenimiento' && (
               <div>
                 {tareasPendientes.length === 0 ? (

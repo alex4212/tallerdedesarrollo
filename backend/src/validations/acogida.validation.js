@@ -35,7 +35,6 @@ export const rutCustomValidator = (value, helpers) => {
   return cleanRut;
 };
 
-// Middleware tradicional para compatibilidad
 export const validateRut = (req, res, next) => {
   const { rut } = req.body;
 

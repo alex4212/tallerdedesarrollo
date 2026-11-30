@@ -14,7 +14,6 @@ router.use(verifyToken);
 
 router.get('/tareas', mantenimientoController.obtenerTareas);
 
-// Emisión de alertas de mantenimiento (Educadoras para su casa, Admin para cualquiera)
 router.post('/tareas', validate(crearTareaSchema), mantenimientoController.crearTarea);
 
 router.patch('/tareas/:id/estado', validate(actualizarEstadoTareaSchema), mantenimientoController.actualizarEstadoTarea);

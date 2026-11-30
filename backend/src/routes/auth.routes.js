@@ -23,7 +23,6 @@ router.post('/login', validate(loginSchema), login);
 router.get('/me', verifyToken, me);
 router.put('/password', verifyToken, validate(cambiarPasswordSchema), cambiarPassword);
 
-// Gestión de Usuarios (CRUD administradores)
 router.get('/usuarios', verifyToken, isAdmin, obtenerUsuarios);
 router.post('/usuarios', verifyToken, isAdmin, validate(crearUsuarioSchema), crearUsuario);
 router.put('/usuarios/:id', verifyToken, isAdmin, validate(actualizarUsuarioSchema), actualizarUsuario);

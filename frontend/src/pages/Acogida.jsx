@@ -25,13 +25,12 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 
-// Posiciones simétricas y espaciadas para exactamente 5 casas (pentágono / estrella alrededor de la plaza)
 const POSICIONES_5_CASAS = [
-  { top: "5%", left: "50%", transform: "translateX(-50%)" },   // Casa 1: Arriba Centro (Norte)
-  { top: "24%", right: "6%", transform: "none" },              // Casa 2: Noreste
-  { bottom: "8%", right: "10%", transform: "none" },           // Casa 3: Sureste
-  { bottom: "8%", left: "10%", transform: "none" },            // Casa 4: Suroeste
-  { top: "24%", left: "6%", transform: "none" },               // Casa 5: Noroeste
+  { top: "5%", left: "50%", transform: "translateX(-50%)" },
+  { top: "24%", right: "6%", transform: "none" },
+  { bottom: "8%", right: "10%", transform: "none" },
+  { bottom: "8%", left: "10%", transform: "none" },
+  { top: "24%", left: "6%", transform: "none" },
 ];
 
 const limpiarRut = (val) => (val || "").replace(/[^0-9kK]/g, "").toUpperCase().slice(0, 9);
@@ -53,21 +52,18 @@ export default function Acogida() {
   const [gastosSostenibilidad, setGastosSostenibilidad] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [vistaModo, setVistaModo] = useState("mapa"); // "mapa" | "tarjetas"
+  const [vistaModo, setVistaModo] = useState("mapa");
 
-  // Modales
   const [showModalRegistrar, setShowModalRegistrar] = useState(false);
   const [showModalAsignar, setShowModalAsignar] = useState(false);
   const [showModalResumen, setShowModalResumen] = useState(false);
   const [casaResumen, setCasaResumen] = useState(null);
 
-  // Formulario Menor
   const [nombreMenor, setNombreMenor] = useState("");
   const [rutMenor, setRutMenor] = useState("");
   const [ordenTribunal, setOrdenTribunal] = useState("");
   const [edad, setEdad] = useState("");
 
-  // Asignación directa
   const [menorSeleccionado, setMenorSeleccionado] = useState("");
   const [casaSeleccionada, setCasaSeleccionada] = useState("");
   const [asignandoId, setAsignandoId] = useState(null);
@@ -110,7 +106,6 @@ export default function Acogida() {
     cargarDatos();
   }, []);
 
-  // Límite estricto de 5 casas para la Aldea
   const casasAldea = casas.slice(0, 5);
 
   const totalCapacidad = casasAldea.reduce((acc, c) => acc + (c.capacidad || 0), 0);
@@ -194,7 +189,6 @@ export default function Acogida() {
     }
   };
 
-  // Abrir el resumen integral de la casa
   const eliminarMenor = async () => {
     if (!menorAEliminar) return;
     try {
@@ -302,7 +296,6 @@ export default function Acogida() {
     setShowModalResumen(true);
   };
 
-  // Datos de la casa en el modal de resumen
   const tiaEncargadaResumen = casaResumen
     ? educadoras.find((e) => e.casaId === casaResumen.id)
     : null;
@@ -326,7 +319,6 @@ export default function Acogida() {
 
   return (
     <div className="page-fade-in">
-      {/* Header */}
       <div className="glass-card header-card mb-6">
         <div>
           <h1>Gestión de Casas y Acogida</h1>
@@ -336,7 +328,6 @@ export default function Acogida() {
         </div>
       </div>
 
-      {/* Contenedor del Mapa / Tarjetas */}
       <div className="glass-card mb-6">
         <div className="flex-between mb-4" style={{ flexWrap: "wrap", gap: "10px" }}>
           <div>
@@ -377,10 +368,8 @@ export default function Acogida() {
           </div>
         </div>
 
-        {/* VISTA MAPA INTERACTIVO */}
         {vistaModo === "mapa" ? (
           <div className="village-map-container">
-            {/* KPI Bar */}
             <div className="map-kpi-bar">
               <div className="kpi-chip">
                 <Building2 size={18} style={{ color: "var(--primary-color)" }} />
@@ -400,30 +389,21 @@ export default function Acogida() {
               </div>
             </div>
 
-            {/* Lienzo del Mapa */}
             <div className="map-canvas">
-              {/* Conexiones SVG simétricas desde el centro hacia cada una de las 5 casas */}
               <svg className="village-path-svg">
-                {/* Casa 1 (Norte) */}
                 <line x1="50%" y1="50%" x2="50%" y2="18%" stroke="#818CF8" strokeWidth="2" strokeDasharray="6,6" />
-                {/* Casa 2 (Noreste) */}
                 <line x1="50%" y1="50%" x2="82%" y2="32%" stroke="#818CF8" strokeWidth="2" strokeDasharray="6,6" />
-                {/* Casa 3 (Sureste) */}
                 <line x1="50%" y1="50%" x2="78%" y2="80%" stroke="#818CF8" strokeWidth="2" strokeDasharray="6,6" />
-                {/* Casa 4 (Suroeste) */}
                 <line x1="50%" y1="50%" x2="22%" y2="80%" stroke="#818CF8" strokeWidth="2" strokeDasharray="6,6" />
-                {/* Casa 5 (Noroeste) */}
                 <line x1="50%" y1="50%" x2="18%" y2="32%" stroke="#818CF8" strokeWidth="2" strokeDasharray="6,6" />
               </svg>
 
-              {/* Plaza Central */}
               <div className="central-plaza">
                 <Building2 size={26} style={{ marginBottom: "4px", color: "#A5B4FC" }} />
                 <strong style={{ fontSize: "0.85rem", color: "white" }}>Plaza Central</strong>
                 <span style={{ fontSize: "0.7rem", color: "#A5B4FC" }}>Aldea SOS</span>
               </div>
 
-              {/* Renderizado de exactamente hasta 5 casas ordenadas sin superposición */}
               {casasAldea.map((casa, idx) => {
                 const encargada = educadoras.find((e) => e.casaId === casa.id);
                 const estaLlena = casa.ocupacionActual >= casa.capacidad;
@@ -466,7 +446,6 @@ export default function Acogida() {
             </div>
           </div>
         ) : (
-          /* VISTA EN TARJETAS */
           <div
             style={{
               display: "grid",
@@ -509,7 +488,6 @@ export default function Acogida() {
         )}
       </div>
 
-      {/* ── Lista Histórica de Menores ── */}
       <div className="glass-card">
         <div className="flex-between mb-4" style={{ flexWrap: "wrap", gap: "10px" }}>
           <div>
@@ -656,9 +634,6 @@ export default function Acogida() {
         </div>
       </div>
 
-      {/* ══════════════════════════════════════════════════════════════
-          MODAL RESUMEN COMPLETO DE CASA (AL APRETAR EN EL MAPA)
-         ══════════════════════════════════════════════════════════════ */}
       {showModalResumen && casaResumen && (
         <div className="modal-overlay" onClick={() => setShowModalResumen(false)}>
           <div
@@ -666,7 +641,6 @@ export default function Acogida() {
             onClick={(e) => e.stopPropagation()}
             style={{ maxWidth: "860px", maxHeight: "90vh", overflowY: "auto" }}
           >
-            {/* Header del Modal */}
             <div className="modal-header">
               <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                 <div
@@ -697,7 +671,6 @@ export default function Acogida() {
               </button>
             </div>
 
-            {/* Banner de Capacidad y Tía Encargada */}
             <div
               style={{
                 display: "grid",
@@ -706,7 +679,6 @@ export default function Acogida() {
                 marginBottom: "20px",
               }}
             >
-              {/* Tarjeta Tía Encargada */}
               <div
                 style={{
                   background: "rgba(255, 255, 255, 0.03)",
@@ -741,7 +713,6 @@ export default function Acogida() {
                 </div>
               </div>
 
-              {/* Tarjeta Ocupación / Capacidad */}
               <div
                 style={{
                   background: "rgba(255, 255, 255, 0.03)",
@@ -789,7 +760,6 @@ export default function Acogida() {
               </div>
             </div>
 
-            {/* SECCIÓN 1: NIÑOS ASIGNADOS A LA CASA */}
             <div
               style={{
                 background: "rgba(255, 255, 255, 0.02)",
@@ -855,7 +825,6 @@ export default function Acogida() {
               )}
             </div>
 
-            {/* SECCIÓN 2: MANTENIMIENTO */}
             <div
               style={{
                 background: "rgba(255, 255, 255, 0.02)",
@@ -922,7 +891,6 @@ export default function Acogida() {
               )}
             </div>
 
-            {/* SECCIÓN 3: SOSTENIBILIDAD Y GASTOS */}
             <div
               style={{
                 background: "rgba(255, 255, 255, 0.02)",
@@ -943,7 +911,6 @@ export default function Acogida() {
                 </strong>
               </div>
 
-              {/* Subtotales Aseo vs Comestibles */}
               <div
                 style={{
                   display: "grid",
@@ -1036,7 +1003,6 @@ export default function Acogida() {
               )}
             </div>
 
-            {/* Footer de cierre */}
             <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "20px" }}>
               <button
                 type="button"
@@ -1050,7 +1016,6 @@ export default function Acogida() {
         </div>
       )}
 
-      {/* Modal Registrar Menor */}
       {showModalRegistrar && (
         <div className="modal-overlay" onClick={() => setShowModalRegistrar(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -1134,7 +1099,6 @@ export default function Acogida() {
         </div>
       )}
 
-      {/* Modal Asignar Casa */}
       {showModalAsignar && (
         <div className="modal-overlay" onClick={() => setShowModalAsignar(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
